@@ -1,0 +1,17 @@
+{
+  "name": "Paulista Campo – Paulista Assessoria e Consultoria",
+  "short_name": "Paulista Campo",
+  "description": "Fichas de campo, fotos georreferenciadas e envio ao Google Drive – Paulista Assessoria e Consultoria Agrária e Ambiental Ltda.",
+  "lang": "pt-BR",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f3f5fa",
+  "theme_color": "#03254C",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
