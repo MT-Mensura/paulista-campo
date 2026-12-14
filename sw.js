@@ -1,9 +1,10 @@
 // Service worker: guarda o app no aparelho para funcionar sem internet.
-const CACHE = 'paulista-campo-v1.3.0';
+const CACHE = 'paulista-campo-v1.3.1';
 const ARQUIVOS = ['./', './index.html', './manifest.webmanifest', './app.css',
   './app.js', './db.js', './forms.js', './util.js', './geo.js', './sensores.js', './fotos.js', './camera.js', './croqui.js', './pdf.js', './sync.js', './midia.js', './ata.js', './mapa.js',
   './piexif.js', './jspdf.umd.min.js', './jszip.min.js',
-  './logo.jpg', './marca.png', './icon-180.png', './icon-192.png', './icon-512.png'];
+  './logo.jpg', './marca.png', './icon-180.png', './icon-192.png', './icon-512.png',
+  ...Array.from({ length: 12 }, (_, i) => `./manual-${String(i + 1).padStart(2, '0')}.jpg`)];
 
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(ARQUIVOS))); });
 self.addEventListener('activate', e => {

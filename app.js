@@ -1,6 +1,6 @@
 // Paulista Campo – telas e navegação.
 import { db, uid } from './db.js';
-import { MODELOS, MANUAL, modelosDoTrabalho } from './forms.js';
+import { MODELOS, MANUAL, modelosDoTrabalho, EQUIPE_CAMPO } from './forms.js';
 import { $, $$, esc, estado, toast, modal, confirmar, hojeISO, horaHM, dataBR, dataHoraBR, limparNome, VERSAO_APP } from './util.js';
 import { iniciarGPS, ativarBussola, azimuteAtual, mediaGPS, idadePos, lerAgora } from './sensores.js';
 import { paraUTM, deUTM, distancia, rumo, cardeal, fmtNum, fmtDist } from './geo.js';
@@ -29,6 +29,7 @@ async function iniciar() {
   $('#stGps').onclick = painelGPS;
   $('#stFila').onclick = painelFila;
   $('#btConfig').onclick = () => ir('#/config');
+  $('#stOper').onclick = trocarOperador; atualizarChipOper();
   $('#btManual').onclick = () => abrirManual(paginaManualAtual());
   prepararManual();
   $('#btVoltar').onclick = voltar;
@@ -50,6 +51,24 @@ function autoEnviar(ms = 5000) {
   clearTimeout(tAuto); tAuto = setTimeout(() => { if (navigator.onLine !== false) enviarTudo(); }, ms);
 }
 
+// ---------- quem está usando o aparelho (vai no carimbo das fotos, gravações e fichas novas) ----------
+function atualizarChipOper() {
+  const e = EQUIPE_CAMPO.find(x => x.nome === estado.cfg.operador);
+  $('#stOper').textContent = '👤 ' + (e ? e.sigla : (estado.cfg.operador ? estado.cfg.operador.split(' ').map(s => s[0]).join('').slice(0, 3).toUpperCase() : '?'));
+}
+async function trocarOperador() {
+  const atual = estado.cfg.operador || '';
+  const v = await modal(`<h3>Quem está usando este aparelho agora?</h3>
+    <p class="mut peq">O nome vai no carimbo das fotos, nas gravações e no campo “Coletado por” das fichas novas. Troque sempre que passar o aparelho para outra pessoa.</p>
+    <div style="display:flex;flex-direction:column;gap:8px">${EQUIPE_CAMPO.map(e => `<button class="op ${e.nome === atual ? 'sel' : ''}" data-oper="${esc(e.nome)}" style="text-align:left;width:100%"><b>${esc(e.sigla)}</b> – ${esc(e.nome)}<br><span class="mut peq">${esc(e.funcao)}</span></button>`).join('')}</div>
+    <div class="campo"><label>Outra pessoa</label><input class="inp" id="operOutro" value="${EQUIPE_CAMPO.some(e => e.nome === atual) ? '' : esc(atual)}" placeholder="Nome completo"></div>`,
+    [{ t: 'Cancelar', v: null }, { t: 'Confirmar', cls: 'prim', v: c => c.dataset.oper || $('#operOutro', c).value.trim() || undefined }],
+    c => { c.dataset.oper = ''; c.querySelectorAll('[data-oper]').forEach(b => b.onclick = () => { c.dataset.oper = b.dataset.oper; c.querySelector('.acoes [data-i="1"]').click(); }); });
+  if (!v) return;
+  estado.cfg.operador = v; await salvarCfg(); atualizarChipOper();
+  toast(`Agora usando: ${v}`);
+  if (location.hash === '#/config' && $('#cOp')) $('#cOp').value = v;
+}
 async function salvarCfg() { await db.setKV('cfg', { ...estado.cfg }); }
 function aplicarCodigo(cod) {
   const j = JSON.parse(atob(cod.trim()));
@@ -135,7 +154,7 @@ function painelFila() {
 let mnZoom = false;
 function prepararManual() {
   $('#mnIndice').innerHTML = MANUAL.indice.map(([t, p]) => `<button data-mp="${p}">${esc(t)}</button>`).join('');
-  $('#mnCorpo').innerHTML = `<div class="nota"><b>Como usar:</b> o manual foi feito para a ficha de papel. No app os campos são os mesmos, na mesma ordem: onde o manual diz “marque X”, toque na opção. Use os botões acima para ir direto à seção.</div>` +
+  $('#mnCorpo').innerHTML = `<div class="nota"><b>Como usar:</b> toque nos botões acima para ir direto ao assunto. Use 🔍 Ampliar para ler melhor. O manual fica no aparelho e abre sem internet.</div>` +
     Array.from({ length: MANUAL.paginas }, (_, i) => `<img id="mnPg${i + 1}" loading="lazy" src="manual-${String(i + 1).padStart(2, '0')}.jpg" alt="Página ${i + 1} do manual">`).join('');
   $('#mnFechar').onclick = () => { $('#manual').hidden = true; };
   $('#mnZoom').onclick = () => { mnZoom = !mnZoom; $('#mnCorpo').classList.toggle('zoom', mnZoom); $('#mnZoom').textContent = mnZoom ? '🔍 Reduzir' : '🔍 Ampliar'; };
@@ -176,7 +195,7 @@ async function rotear() {
   const h = location.hash || '#/';
   rotaAtual = h;
   $('#btVoltar').hidden = h === '#/' || h === '';
-  $('#btManual').hidden = true; // Paulista Campo: manual só aparece em fichas que tenham manual próprio
+  $('#btManual').hidden = false; // Paulista Campo: manual do app sempre disponível
   window.scrollTo(0, 0);
   try {
     if (!estado.cfg.aparelho && h !== '#/config') return ir('#/config');
@@ -311,7 +330,7 @@ async function telaTrabalho(id) {
   const docsLocais = Object.fromEntries((await db.all('docs')).map(x => [x.id, x]));
   $('#btManual').hidden = !temManual;
   tela.innerHTML = `
-    ${temManual ? `<button class="cardManual" id="btCardManual"><span class="ico">📖</span><span><b>Manual de preenchimento da ficha</b><br><span class="mut peq">Leia antes de começar. Durante a ficha, toque em 📖 no topo ou em “? Manual” em cada seção.</span></span></button>` : ''}
+    ${temManual ? `<button class="cardManual" id="btCardManual"><span class="ico">📖</span><span><b>Manual do app – dia da vistoria</b><br><span class="mut peq">Roteiro, cada ficha passo a passo e problemas comuns. Funciona sem internet: toque em 📖 no topo ou em “? Manual” em cada seção.</span></span></button>` : ''}
     ${t.referencia ? `<div class="card" style="padding:10px 14px"><div class="mut peq">${esc(t.referencia)}</div></div>` : ''}
     ${t.camadas?.length || t.mapa ? `<button class="cardManual" id="btMapa"><span class="ico">🗺️</span><span><b>Mapa do trabalho</b><br><span class="mut peq">Áreas, pontos e sua posição em tempo real (GPS do aparelho ou Garmin GLO 2), sem internet</span></span></button>` : ''}
     ${t.docs?.filter(x => !x.oculto).length ? `<h2>Documentos do trabalho</h2><div class="card">${t.docs.filter(x => !x.oculto).map(x => `
@@ -396,14 +415,15 @@ function navegarPonto(t, q) {
 
 async function novoRegistro(t, modelo, ponto) {
   const r = { id: uid(), trabalhoId: t.id, modelo, status: 'rascunho', pendente: false, criado: Date.now(), atualizado: Date.now(),
-    dados: { data: hojeISO(), hora_inicio: horaHM(), equipe: estado.cfg.equipe || '', responsavel: estado.cfg.operador || '' } };
+    dados: { data: hojeISO(), hora_inicio: horaHM(), equipe: estado.cfg.equipe || '', responsavel: estado.cfg.operador || '',
+      coletado_por: EQUIPE_CAMPO.some(e => e.nome === estado.cfg.operador) ? [estado.cfg.operador] : [] } };
   if (ponto) aplicarPonto(r, ponto);
   if (MODELOS[modelo].ata) prepararAta(r, t);
   await db.put('registros', r);
   ir('#/r/' + r.id);
   if (MODELOS[modelo].manual && !(await db.getKV('manualVisto'))) {
     await db.setKV('manualVisto', true);
-    const v = await modal('<h3>📖 Manual de preenchimento</h3><p>Primeira ficha neste aparelho. Quer ver o manual antes de começar? Ele explica cada seção com figuras de exemplo.</p><p class="mut peq">Ele fica sempre disponível no botão 📖 do topo e no “? Manual” de cada seção.</p>',
+    const v = await modal('<h3>📖 Manual do app</h3><p>Primeira ficha neste aparelho. Quer ver o manual antes de começar? Ele explica o roteiro do dia e cada ficha passo a passo.</p><p class="mut peq">Ele fica sempre disponível no botão 📖 do topo e no “? Manual” de cada seção.</p>',
       [{ t: 'Agora não', v: false }, { t: 'Abrir o manual', cls: 'prim', v: true }]);
     if (v) abrirManual(1);
   }
@@ -714,8 +734,8 @@ async function telaConfig() {
   tela.innerHTML = `
     ${primeira ? '<div class="card" style="border-color:#03254C;background:#eef3fb"><b>Bem-vindo!</b> Antes de começar, identifique este aparelho. A sigla vai no nome de todas as fotos (ex.: P1_AN_001.jpg), para não misturar fotos de aparelhos diferentes.</div>' : ''}
     <div class="sec"><h3>Este aparelho</h3><div class="corpo">
-      <div class="campo"><label class="obrig">Sigla do aparelho <span class="dica">(2 a 4 letras, ex.: AN, DS, MA, IPAD)</span></label><input type="text" id="cAp" value="${esc(c.aparelho)}" maxlength="6" autocapitalize="characters"></div>
-      <div class="campo"><label>Nome de quem usa</label><input type="text" id="cOp" value="${esc(c.operador)}" placeholder="Ex.: Alycia Nery"></div>
+      <div class="campo"><label class="obrig">Sigla do aparelho <span class="dica">(2 a 4 letras, ex.: IT, MA, DS, AN, IPAD)</span></label><input type="text" id="cAp" value="${esc(c.aparelho)}" maxlength="6" autocapitalize="characters"></div>
+      <div class="campo"><label>Nome de quem usa</label><input type="text" id="cOp" value="${esc(c.operador)}" placeholder="Toque em 👤 no topo para escolher da equipe"><div class="ops" style="margin-top:6px">${EQUIPE_CAMPO.map(e => `<button class="op ${e.nome === c.operador ? 'sel' : ''}" data-copn="${esc(e.nome)}">${esc(e.sigla)} – ${esc(e.nome.split(' ')[0])}</button>`).join('')}</div></div>
       <div class="campo"><label>Equipe padrão das fichas</label><input type="text" id="cEq" value="${esc(c.equipe)}" placeholder="Ex.: Domingos Sávio e Alycia Nery"></div>
     </div></div>
     <div class="sec"><h3>Envio ao Google Drive</h3><div class="corpo">
@@ -731,6 +751,7 @@ async function telaConfig() {
     </div></div>
     <div class="sec"><h3>Receptor GPS Garmin GLO 2</h3><div class="corpo">${GLO_AJUDA}
       <p class="mut peq">Não precisa configurar nada no app: com o GLO pareado, o iPad/iPhone entrega a posição dele automaticamente.</p></div></div>
+    <div class="sec"><h3>Manual do app</h3><div class="corpo"><button class="bt" id="cManual">📖 Abrir o manual</button></div></div>
     <div class="sec"><h3>Armazenamento</h3><div class="corpo">
       <p class="mut">${uso || '—'}</p>
       <button class="bt" id="cLimpar">Liberar espaço (apagar fotos já enviadas)</button>
@@ -747,12 +768,14 @@ async function telaConfig() {
     if (!c.aparelho || c.aparelho.length < 2) { toast('Informe a sigla do aparelho (2 a 4 letras)'); return false; }
     return true;
   };
-  $('#cSalvar').onclick = async () => { if (!ler()) return; await salvarCfg(); toast('Configurações salvas'); ir('#/'); };
+  $$('[data-copn]').forEach(b => b.onclick = () => { $('#cOp').value = b.dataset.copn; $$('[data-copn]').forEach(x => x.classList.toggle('sel', x === b)); });
+  $('#cSalvar').onclick = async () => { if (!ler()) return; await salvarCfg(); atualizarChipOper(); toast('Configurações salvas'); ir('#/'); };
   $('#cTestar').onclick = async () => {
     if (!ler()) return; await salvarCfg(); $('#cUrl').value = c.url; $('#cCod').value = '';
     toast('Testando…', 8000);
     try { const r = await testarConexao(); toast(`Conexão OK ✓ ${r.conta ? '(' + r.conta + ')' : ''}`, 3500); } catch (e) { toast('Falhou: ' + e.message, 4500); }
   };
+  $('#cManual').onclick = () => abrirManual(1);
   $('#cBus').onclick = async () => { if (await ativarBussola()) toast('Bússola ativada'); };
   $('#cLimpar').onclick = async () => {
     const env = (await db.all('fotos')).filter(f => f.enviado && !f.liberada);

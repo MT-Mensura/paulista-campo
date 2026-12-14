@@ -7,6 +7,15 @@ export const ATIVIDADES_ATA = ['Reunião inicial com os presentes e leitura do o
   'Vistoria do uso do solo e das lavouras', 'Vistoria das benfeitorias e da rede elétrica', 'Verificação de cursos d’água e áreas úmidas', 'Tradagem e observação dos solos'];
 export const QUALIDADES_ATA = ['Parte', 'Curador / representante da parte', 'Advogado(a)', 'Assistente técnico', 'Oficial de justiça', 'Preposto / representante de empresa', 'Informante do imóvel (morador, funcionário)', 'Confrontante', 'Outro'];
 
+// Equipe que pode coletar informações em campo (Paulista Campo)
+export const EQUIPE_CAMPO = [
+  { nome: 'Ivanildo Teixeira Thomaz', sigla: 'IT', funcao: 'Perito judicial' },
+  { nome: 'Marcelo Augusto Escolástico da Silva', sigla: 'MA', funcao: 'Auxiliar técnico do perito' },
+  { nome: 'Domingos Sávio Mendes Barbosa', sigla: 'DS', funcao: 'Engenheiro florestal' },
+  { nome: 'Alicya de Fatima Nery Monteiro', sigla: 'AN', funcao: 'Equipe de campo' },
+];
+const COLETOR = { k: 'coletado_por', t: 'multi', l: 'Coletado por (quem levantou estas informações)', op: EQUIPE_CAMPO.map(e => e.nome), outro: true, obrig: true };
+
 export const MODELOS = {
   barramento: {
     nome: 'Ficha do barramento',
@@ -81,16 +90,16 @@ export const MODELOS = {
     curto: 'Vistoria',
     descricao: 'Ponto genérico: coordenada, uso do solo, situação e fotos',
     fotosSugeridas: ['Vista geral', 'Detalhe', 'Uso do solo', 'Limite / divisa', 'Vegetação', 'Dano ambiental', 'Benfeitoria'],
-    secoes: [
-      { t: 'Identificação', campos: [
+    manual: true, secoes: [
+      { t: 'Identificação', pag: 7, campos: [
         { k: 'ponto', t: 'ponto', l: 'Ponto', obrig: true },
-        { k: 'data', t: 'data', l: 'Data' },
+        { k: 'data', t: 'data', l: 'Data' }, COLETOR,
         { k: 'hora_inicio', t: 'hora', l: 'Hora' },
         { k: 'coord_notificada', t: 'texto', l: 'Coord. de referência', soLeitura: true },
         { k: 'coord_medida', t: 'coord', l: 'Coord. medida' },
         { k: 'finalidade', t: 'texto', l: 'Finalidade do ponto', dica: 'Ex.: conferir AUAS, divisa, APP' },
       ] },
-      { t: 'Situação', campos: [
+      { t: 'Situação', pag: 7, campos: [
         { k: 'uso_solo', t: 'multi', l: 'Uso do solo', op: ['Lavoura', 'Pastagem', 'Vegetação nativa', 'Regeneração', 'APP', 'Reserva Legal', 'Corpo d’água', 'Benfeitoria', 'Estrada', 'Solo exposto'], outro: true },
         { k: 'situacao', t: 'area', l: 'Situação observada' },
         { k: 'dano', t: 'sn', l: 'Indício de dano ambiental', destaque: true },
@@ -108,8 +117,8 @@ export const MODELOS = {
     ata: true,
     descricao: 'Abertura, equipe e presentes, atividades, encerramento, fotos do grupo e assinaturas no iPad',
     fotosSugeridas: ['Grupo – início', 'Grupo – término', 'Reunião inicial', 'Atividade em campo', 'Documento apresentado'],
-    secoes: [
-      { t: '1. Abertura', campos: [
+    manual: true, secoes: [
+      { t: '1. Abertura', pag: 5, campos: [
         { k: 'ponto', t: 'ponto', l: 'Código do local (nome das fotos)', obrig: true, dica: 'Ex.: ATA, FORUM, SEDE' },
         { k: 'data', t: 'data', l: 'Data', obrig: true },
         { k: 'hora_inicio', t: 'hora', l: 'Hora de início', obrig: true },
@@ -117,26 +126,26 @@ export const MODELOS = {
         { k: 'local_vistoria', t: 'area', l: 'Local da vistoria (imóvel e acesso)', max: 400 },
         { k: 'coord_medida', t: 'coord', l: 'Coordenada do início da vistoria no imóvel' },
       ] },
-      { t: '2. Equipe técnica', campos: [
+      { t: '2. Equipe técnica', pag: 5, campos: [
         { k: 'equipe', t: 'equipe', l: 'Marque quem participou e complete função e registro' },
       ] },
-      { t: '3. Demais presentes', campos: [
+      { t: '3. Demais presentes', pag: 5, campos: [
         { k: 'pessoas', t: 'pessoas', l: 'Partes, advogados, assistentes técnicos, oficial de justiça, informantes do imóvel etc.' },
         { k: 'ausentes', t: 'area', l: 'Intimados que não compareceram', max: 400 },
       ] },
-      { t: '4. Atividades realizadas', campos: [
+      { t: '4. Atividades realizadas', pag: 6, campos: [
         { k: 'atividades', t: 'multi', l: 'Marque o que foi feito (vira o texto da ata)', op: ATIVIDADES_ATA },
         { k: 'complemento', t: 'area', l: 'Complemento – resumo do que foi feito', max: 1500, grande: true,
           dica: 'Descreva o que foi feito e por onde se andou, em ordem; não registre conclusões. Detalhes ficam nas fichas de ponto e nas gravações' },
         { k: 'ocorrencias', t: 'area', l: 'Ocorrências (impedimentos, divergências registradas, chuva, acesso)', max: 800 },
         { k: 'documentos', t: 'area', l: 'Documentos apresentados ou recebidos no local', max: 500 },
       ] },
-      { t: '5. Encerramento', campos: [
+      { t: '5. Encerramento', pag: 6, campos: [
         { k: 'hora_fim', t: 'hora', l: 'Hora de término', obrig: true },
         { k: 'continuacao', t: 'texto', l: 'Continuação dos trabalhos (se houver)', dica: 'Ex.: retorno em 18/12/2026 às 8h para o voo do drone' },
         { k: 'responsavel', t: 'texto', l: 'Responsável pela redação da ata', obrig: true },
       ] },
-      { t: '6. Assinaturas', campos: [
+      { t: '6. Assinaturas', pag: 6, campos: [
         { k: 'assinaturas', t: 'assinaturas', l: 'Assinatura de cada presente no iPad (com o dedo ou a caneta)' },
       ] },
     ],
@@ -148,30 +157,30 @@ export const MODELOS = {
     pericia: true,
     descricao: 'Vértice do croqui, divisa, marco ou feição: coordenada, quem indicou, concordância das partes, gravação',
     fotosSugeridas: ['Vista geral', 'Marco / vértice', 'Cerca / divisa', 'Indicação da parte', 'Benfeitoria', 'Uso do solo', 'Curso d’água / APP', 'Detalhe'],
-    secoes: [
-      { t: '1. Identificação', campos: [
+    manual: true, secoes: [
+      { t: '1. Identificação', pag: 7, campos: [
         { k: 'ponto', t: 'ponto', l: 'Ponto (V1…V9, S1, F1 ou novo)', obrig: true },
-        { k: 'data', t: 'data', l: 'Data' },
+        { k: 'data', t: 'data', l: 'Data' }, COLETOR,
         { k: 'hora_inicio', t: 'hora', l: 'Hora' },
         { k: 'coord_notificada', t: 'texto', l: 'Coord. de referência (croqui / imagem)', soLeitura: true },
         { k: 'coord_medida', t: 'coord', l: 'Coord. medida no ponto' },
         { k: 'gnss_id', t: 'texto', l: 'Nome do ponto no GNSS (HiPer Lite)', dica: 'Ex.: V1_RTK' },
         { k: 'equipe', t: 'texto', l: 'Equipe' },
       ] },
-      { t: '2. O que existe no ponto', campos: [
+      { t: '2. O que existe no ponto', pag: 7, campos: [
         { k: 'feicao', t: 'multi', l: 'Feição', op: ['Vértice do croqui', 'Marco', 'Cerca / divisa', 'Estrada / carreador', 'Curso d’água', 'Borda de mata', 'Lavoura', 'Sede / benfeitoria', 'Sem materialização'], outro: true },
         { k: 'materializacao', t: 'radio', l: 'Materialização', op: ['Marco de concreto', 'Piquete / estaca', 'Mourão / cerca', 'Árvore / referência natural', 'Nenhuma'], outro: true },
         { k: 'cerca_estado', t: 'radio', l: 'Cerca (se houver)', op: ['Nova', 'Antiga / conservada', 'Antiga / precária', 'Removida / vestígios', 'Não há'] },
         { k: 'descricao', t: 'area', l: 'Descrição do local e da divisa' },
         { k: 'confrontante', t: 'texto', l: 'Confrontante neste trecho' },
       ] },
-      { t: '3. Indicação das partes', campos: [
+      { t: '3. Indicação das partes', pag: 7, campos: [
         { k: 'indicado_por', t: 'texto', l: 'Quem indicou o ponto (nome e qualidade)' },
         { k: 'concordancia', t: 'radio', l: 'Posição das partes', op: ['Todos concordam', 'Há divergência', 'Só uma parte presente', 'Nenhuma parte presente'] },
         { k: 'divergencia', t: 'area', l: 'Qual a divergência (o que cada parte indica)', se: { k: 'concordancia', igual: 'Há divergência' } },
         { k: 'gravacoes', t: 'midia', l: 'Gravações (áudio / vídeo) da indicação no terreno' },
       ] },
-      { t: '4. Croqui e observações', campos: [
+      { t: '4. Croqui e observações', pag: 7, campos: [
         { k: 'croqui', t: 'croqui', l: 'Croqui (norte, ponto, divisa, fotos)' },
         { k: 'obs', t: 'area', l: 'Observações' },
         { k: 'responsavel', t: 'texto', l: 'Responsável pela ficha', obrig: true },
@@ -185,26 +194,26 @@ export const MODELOS = {
     pericia: true,
     descricao: 'Uso atual, quem explora, desde quando, benfeitorias e alterações recentes',
     fotosSugeridas: ['Vista geral', 'Lavoura', 'Pastagem', 'Reserva / mata', 'Casa / sede', 'Galpão / barracão', 'Silo / secador', 'Curral', 'Poço / caixa d’água', 'Energia', 'Detalhe'],
-    secoes: [
-      { t: '1. Local', campos: [
+    manual: true, secoes: [
+      { t: '1. Local', pag: 9, campos: [
         { k: 'ponto', t: 'ponto', l: 'Ponto / local', obrig: true },
-        { k: 'data', t: 'data', l: 'Data' },
+        { k: 'data', t: 'data', l: 'Data' }, COLETOR,
         { k: 'hora_inicio', t: 'hora', l: 'Hora' },
         { k: 'coord_medida', t: 'coord', l: 'Coordenada' },
       ] },
-      { t: '2. Uso do solo', campos: [
+      { t: '2. Uso do solo', pag: 9, campos: [
         { k: 'uso', t: 'multi', l: 'Uso atual', op: ['Lavoura', 'Pastagem', 'Vegetação nativa', 'Regeneração', 'Reserva Legal', 'APP', 'Sede / benfeitorias', 'Estrada', 'Solo exposto'], outro: true },
         { k: 'cultura', t: 'texto', l: 'Cultura / safra atual', dica: 'Ex.: soja 2026/27' },
         { k: 'quem_explora', t: 'texto', l: 'Quem explora a área (informado)' },
         { k: 'desde_quando', t: 'texto', l: 'Desde quando (informado)' },
         { k: 'agricultavel', t: 'area', l: 'Área agricultável observada (limites, trechos)' },
       ] },
-      { t: '3. Benfeitorias', campos: [
+      { t: '3. Benfeitorias', pag: 9, campos: [
         { k: 'benfeitorias', t: 'multi', l: 'Benfeitorias', op: ['Casa', 'Galpão / barracão', 'Silo / secador', 'Curral', 'Cerca', 'Poço / caixa d’água', 'Rede de energia', 'Estrada interna', 'Represa / tanque'], outro: true },
         { k: 'benf_desc', t: 'area', l: 'Descrição, estado e idade aparente' },
         { k: 'energia', t: 'radio', l: 'Energia elétrica', op: ['Rede (concessionária)', 'Gerador / solar', 'Não há'] },
       ] },
-      { t: '4. Alterações e áreas protegidas', campos: [
+      { t: '4. Alterações e áreas protegidas', pag: 9, campos: [
         { k: 'alteracao', t: 'sn', l: 'Sinais de abertura / alteração recente', destaque: true },
         { k: 'alteracao_desc', t: 'area', l: 'O que mudou e quando (informado / observado)', se: { k: 'alteracao', igual: 'Sim' } },
         { k: 'reserva_obs', t: 'area', l: 'Reserva / APP observadas no local' },
@@ -221,25 +230,25 @@ export const MODELOS = {
     pericia: true,
     descricao: 'Quem acompanhou a vistoria e o que informou, por escrito, áudio ou vídeo',
     fotosSugeridas: ['Reunião inicial', 'Presentes', 'Documento apresentado', 'Indicação no mapa'],
-    secoes: [
-      { t: '1. Vistoria', campos: [
+    manual: true, secoes: [
+      { t: '1. Vistoria', pag: 8, campos: [
         { k: 'ponto', t: 'ponto', l: 'Local da reunião / informação', obrig: true, dica: 'Ex.: FORUM, SEDE, V1' },
-        { k: 'data', t: 'data', l: 'Data' },
+        { k: 'data', t: 'data', l: 'Data' }, COLETOR,
         { k: 'hora_inicio', t: 'hora', l: 'Hora início' },
         { k: 'hora_fim', t: 'hora', l: 'Hora fim' },
         { k: 'coord_medida', t: 'coord', l: 'Coordenada do local' },
       ] },
-      { t: '2. Presentes', campos: [
+      { t: '2. Presentes', pag: 8, campos: [
         { k: 'presentes', t: 'area', l: 'Presentes (um por linha: nome – qualidade – documento/OAB – telefone)' },
         { k: 'ausencias', t: 'area', l: 'Partes / advogados intimados e ausentes' },
       ] },
-      { t: '3. Informações prestadas', campos: [
+      { t: '3. Informações prestadas', pag: 8, campos: [
         { k: 'consentimento', t: 'sn', l: 'Informantes autorizaram a gravação (dito na própria gravação)' },
         { k: 'gravacoes', t: 'midia', l: 'Gravações (um arquivo por informante)' },
         { k: 'informacoes', t: 'area', l: 'Resumo escrito das informações (quem disse o quê)', grande: true },
         { k: 'documentos', t: 'area', l: 'Documentos apresentados no local' },
       ] },
-      { t: '4. Encerramento', campos: [
+      { t: '4. Encerramento', pag: 8, campos: [
         { k: 'obs', t: 'area', l: 'Observações' },
         { k: 'responsavel', t: 'texto', l: 'Responsável pela ficha', obrig: true },
       ] },
@@ -251,10 +260,10 @@ export const MODELOS = {
     curto: 'Fotos',
     descricao: 'Só fotos com carimbo e observação, sem ficha',
     fotosSugeridas: ['Vista geral', 'Detalhe', 'Acesso', 'Benfeitoria', 'Divisa'],
-    secoes: [
-      { t: 'Local', campos: [
+    manual: true, secoes: [
+      { t: 'Local', pag: 9, campos: [
         { k: 'ponto', t: 'ponto', l: 'Ponto / local', obrig: true },
-        { k: 'data', t: 'data', l: 'Data' },
+        { k: 'data', t: 'data', l: 'Data' }, COLETOR,
         { k: 'obs', t: 'area', l: 'Observação geral' },
       ] },
     ],
@@ -275,6 +284,6 @@ export function todosCampos(modelo) {
 
 // Manual de preenchimento (imagens das páginas, guardadas no app para uso sem internet)
 export const MANUAL = {
-  paginas: 10,
-  indice: [['Regras gerais', 1], ['1 Identificação', 1], ['2 O que existe', 2], ['3 Maciço', 3], ['4 Água', 6], ['5 Ambiental', 7], ['6 Responsável', 7], ['7 Registros', 8], ['8 Croqui', 9], ['9 Observações', 9], ['Conferência final', 10]],
+  paginas: 12,
+  indice: [['Regras de ouro', 1], ['Antes de sair', 2], ['Telas e mapa', 3], ['Roteiro do dia', 4], ['Ata – abertura e presentes', 5], ['Ata – fotos e assinaturas', 6], ['Ponto de perícia', 7], ['Informações e gravações', 8], ['Uso e posse • Fotos', 9], ['Finalizar e enviar', 10], ['Problemas e soluções', 11], ['Fim do dia', 12]],
 };
